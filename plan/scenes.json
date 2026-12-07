@@ -1,0 +1,259 @@
+{
+  "format": 1,
+  "game": "Xenogears (USA), and translations that keep its movies (checked: the French fan translation v1.1)",
+  "fps": 15,
+  "scale": 4,
+  "models": {
+    "A": "realesr-animevideov3",
+    "G": "realesrgan-x4plus"
+  },
+  "modelNotes": {
+    "A": "drawn (anime) scenes: made for video, steady from frame to frame",
+    "G": "3D (CG) scenes, logos and the end credits: keeps textures and lettering"
+  },
+  "decoder": "jPSXdec 2.1, PNG, -num Header (checkMd5: the PNG of checkFrame as it decodes it)",
+  "discs": {
+    "1": {
+      "folder": "usa.disc1",
+      "videos": [
+        {
+          "id": 0,
+          "frames": 78,
+          "checkFrame": 39,
+          "checkMd5": "e7fdf031178c56c7e8db4dbbde575211",
+          "scenes": 1,
+          "ranges": [[1, 78, "G"]]
+        },
+        {
+          "id": 1,
+          "frames": 380,
+          "checkFrame": 190,
+          "checkMd5": "0662d6f1f0adebc0c2b32107fd5b7eb5",
+          "scenes": 7,
+          "ranges": [[1, 380, "A"]]
+        },
+        {
+          "id": 2,
+          "frames": 370,
+          "checkFrame": 185,
+          "checkMd5": "4e00b5dad1fd5b8b851de8ea9ccc765b",
+          "scenes": 9,
+          "ranges": [[1, 370, "A"]]
+        },
+        {
+          "id": 3,
+          "frames": 263,
+          "checkFrame": 131,
+          "checkMd5": "809cc8bc8af3b9347a491a603c68d322",
+          "scenes": 8,
+          "ranges": [[1, 263, "G"]]
+        },
+        {
+          "id": 4,
+          "frames": 565,
+          "checkFrame": 282,
+          "checkMd5": "e2e1dd48e63bb790c54c6382052c5200",
+          "scenes": 16,
+          "ranges": [[1, 565, "A"]]
+        },
+        {
+          "id": 5,
+          "frames": 610,
+          "checkFrame": 305,
+          "checkMd5": "e0c8b1bac4aab24b43b89aa83e1f43d5",
+          "scenes": 53,
+          "ranges": [[1, 610, "A"]]
+        },
+        {
+          "id": 6,
+          "frames": 303,
+          "checkFrame": 151,
+          "checkMd5": "3125463f4fa4be406b0c86c4b9af274a",
+          "scenes": 4,
+          "ranges": [[1, 303, "A"]]
+        },
+        {
+          "id": 7,
+          "frames": 1062,
+          "checkFrame": 531,
+          "checkMd5": "151c0b12e181c89ee11553bca53be966",
+          "scenes": 20,
+          "ranges": [[1, 1062, "A"]]
+        },
+        {
+          "id": 8,
+          "frames": 887,
+          "checkFrame": 443,
+          "checkMd5": "ae077975a6a5a1c87a85a53411cf1a0c",
+          "scenes": 25,
+          "ranges": [[1, 887, "A"]]
+        },
+        {
+          "id": 9,
+          "frames": 523,
+          "checkFrame": 261,
+          "checkMd5": "1933138df56c7b61268e72cc3421c53c",
+          "scenes": 8,
+          "ranges": [[1, 523, "A"]]
+        },
+        {
+          "id": 10,
+          "frames": 125,
+          "checkFrame": 62,
+          "checkMd5": "8a6cb20865fcb336ddcd2909351e25f5",
+          "scenes": 7,
+          "ranges": [[1, 125, "G"]]
+        },
+        {
+          "id": 11,
+          "frames": 95,
+          "checkFrame": 47,
+          "checkMd5": "d6f3d55b21ce2f6a40f85c49a83b8a8f",
+          "scenes": 4,
+          "ranges": [[1, 95, "G"]]
+        },
+        {
+          "id": 12,
+          "frames": 95,
+          "checkFrame": 47,
+          "checkMd5": "61129c8100bc5def4d1a0b5ef6893bfe",
+          "scenes": 2,
+          "ranges": [[1, 95, "G"]]
+        },
+        {
+          "id": 13,
+          "frames": 4466,
+          "checkFrame": 2233,
+          "checkMd5": "96b919405f624171f4f78213f50a92f0",
+          "scenes": 59,
+          "ranges": [[1, 975, "G"], [976, 1020, "A"], [1021, 1170, "G"], [1171, 1245, "A"], [1246, 1320, "G"], [1321, 1455, "A"], [1456, 1560, "G"], [1561, 1590, "A"], [1591, 1650, "G"], [1651, 1695, "A"], [1696, 1815, "G"], [1816, 2025, "A"], [2026, 2115, "G"], [2116, 2205, "A"], [2206, 2265, "G"], [2266, 2325, "A"], [2326, 2535, "G"], [2536, 2536, "A"], [2537, 2889, "G"], [2890, 2904, "A"], [2905, 3000, "G"], [3001, 3165, "A"], [3166, 4466, "G"]]
+        },
+        {
+          "id": 14,
+          "frames": 578,
+          "checkFrame": 289,
+          "checkMd5": "4438caf6042e074fba3d3ed201d1ac1b",
+          "scenes": 20,
+          "ranges": [[1, 578, "G"]]
+        },
+        {
+          "id": 15,
+          "frames": 137,
+          "checkFrame": 68,
+          "checkMd5": "3a437f82373935483c4b3498e629125c",
+          "scenes": 2,
+          "ranges": [[1, 137, "G"]]
+        },
+        {
+          "id": 16,
+          "frames": 237,
+          "checkFrame": 118,
+          "checkMd5": "59758d47f17ee2d725b9396456261e71",
+          "scenes": 4,
+          "ranges": [[1, 237, "G"]]
+        }
+      ]
+    },
+    "2": {
+      "folder": "usa.disc2",
+      "videos": [
+        {
+          "id": 0,
+          "frames": 6725,
+          "checkFrame": 3362,
+          "checkMd5": "1194d8d4b8b3dcfd51e9d1ec824fa6dd",
+          "scenes": 43,
+          "ranges": [[1, 1500, "A"], [1501, 6725, "G"]]
+        },
+        {
+          "id": 1,
+          "frames": 505,
+          "checkFrame": 252,
+          "checkMd5": "bc2a48c6eb7aee87e9a69603a59d0d40",
+          "scenes": 12,
+          "ranges": [[1, 505, "G"]]
+        },
+        {
+          "id": 2,
+          "frames": 153,
+          "checkFrame": 76,
+          "checkMd5": "0f8d5cf10b965f3ed977878d2b3d5f3b",
+          "scenes": 3,
+          "ranges": [[1, 153, "G"]]
+        },
+        {
+          "id": 3,
+          "frames": 540,
+          "checkFrame": 270,
+          "checkMd5": "6bdbfeb7a5f3f348f91ce62e2aca86ab",
+          "scenes": 13,
+          "ranges": [[1, 540, "G"]]
+        },
+        {
+          "id": 4,
+          "frames": 3800,
+          "checkFrame": 1900,
+          "checkMd5": "279343fb598e2e27b1ba9c3f5f87ed9c",
+          "scenes": 92,
+          "ranges": [[1, 3800, "A"]]
+        },
+        {
+          "id": 5,
+          "frames": 255,
+          "checkFrame": 127,
+          "checkMd5": "935e2940f3dbe97215cbc204d0ac6b80",
+          "scenes": 5,
+          "ranges": [[1, 255, "G"]]
+        },
+        {
+          "id": 6,
+          "frames": 2652,
+          "checkFrame": 1326,
+          "checkMd5": "a0982d88068c2e1afd375cef6aa7dc65",
+          "scenes": 100,
+          "ranges": [[1, 840, "G"], [841, 864, "A"], [865, 927, "G"], [928, 959, "A"], [960, 2652, "G"]]
+        },
+        {
+          "id": 7,
+          "frames": 237,
+          "checkFrame": 118,
+          "checkMd5": "59758d47f17ee2d725b9396456261e71",
+          "scenes": 4,
+          "ranges": [[1, 237, "G"]]
+        },
+        {
+          "id": 8,
+          "frames": 901,
+          "checkFrame": 450,
+          "checkMd5": "255180ace133d2f5fbccf7ac84c310c6",
+          "scenes": 12,
+          "ranges": [[1, 901, "A"]]
+        },
+        {
+          "id": 9,
+          "frames": 230,
+          "checkFrame": 115,
+          "checkMd5": "94923ecf05ef820e0e664a264c3a65b6",
+          "scenes": 5,
+          "ranges": [[1, 230, "A"]]
+        },
+        {
+          "id": 10,
+          "frames": 550,
+          "checkFrame": 275,
+          "checkMd5": "743b6aa1cda3b6c17f89fa97223038d9",
+          "scenes": 7,
+          "ranges": [[1, 550, "A"]]
+        },
+        {
+          "id": 11,
+          "frames": 650,
+          "checkFrame": 325,
+          "checkMd5": "73ff58a7dfb792e23ed03a0aa5834ccf",
+          "scenes": 34,
+          "ranges": [[1, 650, "A"]]
+        }
+      ]
+    }
+  }
+}

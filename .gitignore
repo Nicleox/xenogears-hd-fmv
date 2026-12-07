@@ -1,0 +1,13 @@
+# Downloaded tools and work files (frames), made on each PC
+tools/
+work/
+# No part of the game, ever: disc images, frames, movies
+*.bin
+*.cue
+*.chd
+*.iso
+*.png
+*.ogv
+*.mp4
+*.str
+*.idx
