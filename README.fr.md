@@ -20,7 +20,8 @@ Les vidéos de Xenogears agrandies ×4 par IA sur ta propre carte graphique, à 
 
 ## Ce qu'il te faut
 
-- Windows 10 ou 11, 64 bits, et Xenogears HD (vérifié avec la 1.8).
+- Windows 10 ou 11, 64 bits, et Xenogears HD (vérifié avec la 1.8 et la 1.9.1 ; depuis la 1.9, les sous-titres des
+  vidéos s'affichent aussi par-dessus les vidéos HD, vérifié avec la traduction française v1.1).
 - Tes disques **Xenogears (USA)** en **BIN + CUE** dans le dossier `Games` de Xenogears HD. Les traductions de fans qui
   gardent les vidéos américaines marchent aussi : la traduction française v1.1 a été vérifiée, ses vidéos sont
   identiques image par image. Une image CHD doit d'abord être convertie en BIN/CUE (`chdman extractcd`).
@@ -35,8 +36,13 @@ Les vidéos de Xenogears agrandies ×4 par IA sur ta propre carte graphique, à 
 2. Double-clique sur **`Convert-Movies.cmd`**. Au premier lancement, il télécharge les trois outils (environ 150 Mo)
    depuis leurs pages officielles et vérifie leur SHA-256.
 3. Patiente : environ **40 minutes** sur une RTX 4090 Laptop. Les scènes en 3D sont la partie lente.
-4. Joue. Les vidéos sont dans `movies\usa.disc1` et `movies\usa.disc2` de Xenogears HD (les mêmes fichiers apparaissent
-   aussi dans `usa.disc1.patched` et `usa.disc2.patched`, les noms que le jeu donne aux disques patchés comme les traductions).
+4. Joue. Les vidéos sont dans `movies\usa.disc1` et `movies\usa.disc2` de Xenogears HD. Les mêmes fichiers apparaissent
+   aussi (en liens physiques, sans place en plus) sous les autres noms que le jeu peut demander : `usa.disc1.patched` et
+   `usa.disc2.patched` pour les disques patchés comme les traductions, et `usa.undub.disc1`, `usa.undub.disc2` et leurs
+   jumeaux `.patched` pour l'undub (voix japonaises, Xenogears HD 1.9 et suivantes).
+
+Tu as déjà fait tes vidéos avec une version précédente de ce script ? Relance-le : les vidéos déjà là sont gardées,
+seuls les liens manquants sont ajoutés.
 
 Options, après `Convert-Movies.cmd` ou `Convert-Movies.ps1` :
 
@@ -84,12 +90,14 @@ Ils vont dans `tools\` à côté du script, jamais dans Xenogears HD.
 
 ## Revenir en arrière
 
-Supprime le dossier `movies` de Xenogears HD (ou seulement `usa.disc1`, `usa.disc2` et leurs jumeaux `.patched`).
+Supprime le dossier `movies` de Xenogears HD (ou seulement `usa.disc1`, `usa.disc2`, leurs jumeaux `.patched` et les
+dossiers `usa.undub.*`).
 Le jeu rejoue alors ses vidéos d'origine.
 
 ## Remerciements
 
 - **Vermili0n** pour Xenogears HD, qui joue les vidéos de remplacement en phase avec le jeu.
+- **thousandwheels-coder** pour l'essai des vidéos sur son portage Android et les noms des dossiers de l'undub.
 - **m35** pour jPSXdec, **Xintao Wang et les auteurs de Real-ESRGAN**, **les développeurs de FFmpeg** et **Gyan Doshi** pour les builds.
 - Xenogears et ses vidéos © Square Enix. Projet de fan, sans lien avec Square Enix ni approuvé par Square Enix.
 

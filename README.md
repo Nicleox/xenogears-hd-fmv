@@ -20,7 +20,8 @@ The movies of Xenogears upscaled ×4 by AI on your own graphics card, from your 
 
 ## What you need
 
-- Windows 10 or 11, 64-bit, and Xenogears HD (checked with 1.8).
+- Windows 10 or 11, 64-bit, and Xenogears HD (checked with 1.8 and 1.9.1; since 1.9, the movie subtitles show over
+  the HD movies too, checked with the French translation v1.1).
 - Your **Xenogears (USA)** discs as **BIN + CUE** in the `Games` folder of Xenogears HD. Fan translations that keep
   the American movies work too: the French translation v1.1 was checked, its movies are the same frame for frame.
   A CHD image must be turned into BIN/CUE first (`chdman extractcd`).
@@ -35,8 +36,13 @@ The movies of Xenogears upscaled ×4 by AI on your own graphics card, from your 
 2. Double-click **`Convert-Movies.cmd`**. The first run downloads the three tools (about 150 MB) from their official
    pages and checks their SHA-256.
 3. Wait: about **40 minutes** on an RTX 4090 Laptop GPU. The 3D scenes are the slow part.
-4. Play. The movies are in `movies\usa.disc1` and `movies\usa.disc2` of Xenogears HD (the same files also appear as
-   `usa.disc1.patched` and `usa.disc2.patched`, the names the game gives to patched discs such as translations).
+4. Play. The movies are in `movies\usa.disc1` and `movies\usa.disc2` of Xenogears HD. The same files also appear
+   (as hard links, no extra space) under the other names the game may ask for: `usa.disc1.patched` and
+   `usa.disc2.patched` for patched discs such as translations, and `usa.undub.disc1`, `usa.undub.disc2` and their
+   `.patched` twins for the undub (Japanese voices, Xenogears HD 1.9 and later).
+
+Already made your movies with an earlier version of this script? Run it again: the movies already there are kept,
+only the missing links are added.
 
 Options, after `Convert-Movies.cmd` or `Convert-Movies.ps1`:
 
@@ -83,12 +89,14 @@ They go to `tools\` next to the script, never into Xenogears HD.
 
 ## Undo
 
-Delete the `movies` folder of Xenogears HD (or only `usa.disc1`, `usa.disc2` and their `.patched` twins).
+Delete the `movies` folder of Xenogears HD (or only `usa.disc1`, `usa.disc2`, their `.patched` twins and the
+`usa.undub.*` folders).
 The game then plays its original movies again.
 
 ## Credits
 
 - **Vermili0n** for Xenogears HD, which plays replacement movies in sync with the game.
+- **thousandwheels-coder** for trying the movies on his Android port and for the undub's folder names.
 - **m35** for jPSXdec, **Xintao Wang and the Real-ESRGAN authors**, **the FFmpeg developers** and **Gyan Doshi** for the builds.
 - Xenogears and its movies © Square Enix. Fan project, not affiliated with or endorsed by Square Enix.
 

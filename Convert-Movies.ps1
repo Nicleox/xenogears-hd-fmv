@@ -9,7 +9,8 @@
     3. Upscales every scene x4 with Real-ESRGAN on the graphics card, with the model chosen for it in plan\scenes.json:
        realesr-animevideov3 for the drawn (anime) scenes, realesrgan-x4plus for the 3D scenes, logos and credits.
     4. Encodes each movie as Ogg Theora at 15 frames per second (what the game's Godot engine plays) and puts it in
-       <Xenogears HD>\movies\usa.disc1\NN.ogv (and usa.disc2), also linked as usa.disc1.patched for patched discs.
+       <Xenogears HD>\movies\usa.disc1\NN.ogv (and usa.disc2), also linked as usa.disc1.patched for patched discs
+       and as usa.undub.disc1 / usa.undub.disc1.patched for the undub (Xenogears HD 1.9 and later).
     The game holds the video to its own movie frame and keeps its own sound. No part of the game is in this repository:
     everything is made from your disc, on your PC.
 
@@ -108,9 +109,19 @@ function Install-Tool($Tool) {
         Remove-Item -LiteralPath $zip -Force
         throw (T "$($Tool.Name): the download does not match its SHA-256 ($sum)." "$($Tool.Name) : le téléchargement ne correspond pas à son SHA-256 ($sum).")
     }
-    if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
-    [IO.Compression.ZipFile]::ExtractToDirectory($zip, $dest)
+    # Unpacked beside the tool's folder, then moved into it: whatever else is already there (with -ToolsDir pointing at
+    # a folder of your own tools) stays; only an item of the same name as one in the download is replaced.
+    $unpack = Join-Path $ToolsDir ($Tool.Dir + '.new')
+    if (Test-Path -LiteralPath $unpack) { Remove-Item -LiteralPath $unpack -Recurse -Force }
+    [IO.Compression.ZipFile]::ExtractToDirectory($zip, $unpack)
     Remove-Item -LiteralPath $zip -Force
+    New-Item -ItemType Directory -Path $dest -Force | Out-Null
+    foreach ($it in @(Get-ChildItem -LiteralPath $unpack -Force)) {
+        $to = Join-Path $dest $it.Name
+        if (Test-Path -LiteralPath $to) { Remove-Item -LiteralPath $to -Recurse -Force }
+        Move-Item -LiteralPath $it.FullName -Destination $to
+    }
+    Remove-Item -LiteralPath $unpack -Recurse -Force
     if (-not (Test-Path -LiteralPath $target)) { throw "$($Tool.Name): $target ?" }
     Say (T "$($Tool.Name): ready (SHA-256 checked)" "$($Tool.Name) : prêt (SHA-256 vérifié)")
     return $target
@@ -174,6 +185,30 @@ foreach ($bin in $Bins) {
 }
 if (-not $Found.Count) { throw (T "No disc with the planned movies was found." "Aucun disque avec les vidéos prévues n'a été trouvé.") }
 
+# ------------------------------------------------------------------ the folders the game looks in
+# The game asks for a disc's movies under the disc's id: usa.discN, usa.discN.patched for a patched copy (fan
+# translations), usa.undub.discN and usa.undub.discN.patched for the undub (Japanese voices, also the French
+# translation's undub). The undub's movies are the same pictures, so the same file goes under each name
+# (hard links: no extra space). Movies already made get their links too, without being made again.
+function Set-MovieLinks([string]$Target) {
+    $dir = Split-Path $Target -Parent
+    $leaf = Split-Path $Target -Leaf
+    $base = Split-Path $dir -Leaf
+    $names = @("$base.patched")
+    if ($base -match '^usa\.(disc\d)$') { $names += @("usa.undub.$($Matches[1])", "usa.undub.$($Matches[1]).patched") }
+    $src = Get-Item -LiteralPath $Target
+    foreach ($n in $names) {
+        $alt = Join-Path (Join-Path (Split-Path $dir -Parent) $n) $leaf
+        New-Item -ItemType Directory -Path (Split-Path $alt -Parent) -Force | Out-Null
+        if (Test-Path -LiteralPath $alt) {
+            $old = Get-Item -LiteralPath $alt
+            if ($old.Length -eq $src.Length -and $old.LastWriteTimeUtc -eq $src.LastWriteTimeUtc) { continue }
+            Remove-Item -LiteralPath $alt -Force
+        }
+        try { New-Item -ItemType HardLink -Path $alt -Target $Target | Out-Null } catch { Copy-Item -LiteralPath $Target -Destination $alt }
+    }
+}
+
 # ------------------------------------------------------------------ the work list
 $Jobs = New-Object System.Collections.ArrayList
 foreach ($dn in @($Found.Keys | Sort-Object)) {
@@ -182,7 +217,7 @@ foreach ($dn in @($Found.Keys | Sort-Object)) {
         $key = '{0}:{1:D2}' -f $dn, [int]$v.id
         if ($Only.Count -and -not (@($Only) | ForEach-Object { $_ -split ',' } | Where-Object { $_ -match '^(\d+):(\d+)$' -and [int]$Matches[1] -eq [int]$dn -and [int]$Matches[2] -eq [int]$v.id })) { continue }
         $file = Join-Path (Join-Path $MoviesDir $pd.folder) ('{0:D2}.ogv' -f [int]$v.id)
-        if (-not $Force -and (Get-FrameCount $file) -eq [int]$v.frames) { Say (T "$key already there" "$key déjà là"); continue }
+        if (-not $Force -and (Get-FrameCount $file) -eq [int]$v.frames) { Set-MovieLinks $file; Say (T "$key already there" "$key déjà là"); continue }
         [void]$Jobs.Add([pscustomobject]@{ Key = $key; Disc = $dn; Folder = $pd.folder; Video = $v; Source = $Found[$dn]; Target = $file })
     }
 }
@@ -197,11 +232,8 @@ function Complete-Encode($Enc) {
     if ($got -ne $Enc.Frames) { $script:Failed++; Say (T "$($Enc.Key): encoding failed ($got of $($Enc.Frames) frames)" "$($Enc.Key) : encodage raté ($got images sur $($Enc.Frames))") 'Red'; return }
     New-Item -ItemType Directory -Path (Split-Path $Enc.Target -Parent) -Force | Out-Null
     Move-Item -LiteralPath $Enc.Tmp -Destination $Enc.Target -Force
-    # Patched discs (fan translations, undubs) are named <folder>.patched by the game: the same file under that name too.
-    $alt = Join-Path ((Split-Path $Enc.Target -Parent) + '.patched') (Split-Path $Enc.Target -Leaf)
-    New-Item -ItemType Directory -Path (Split-Path $alt -Parent) -Force | Out-Null
-    if (Test-Path -LiteralPath $alt) { Remove-Item -LiteralPath $alt -Force }
-    try { New-Item -ItemType HardLink -Path $alt -Target $Enc.Target | Out-Null } catch { Copy-Item -LiteralPath $Enc.Target -Destination $alt }
+    # The same file under the other ids the game may ask for (patched copies, the undub): see Set-MovieLinks.
+    Set-MovieLinks $Enc.Target
     if (-not $KeepWork) { Remove-Item -LiteralPath $Enc.Dir -Recurse -Force -ErrorAction SilentlyContinue }
     $script:Done++
     Say ("{0} : {1} ({2:N1} Mo)" -f $Enc.Key, $Enc.Target, ((Get-Item -LiteralPath $Enc.Target).Length / 1MB)) 'Green'
