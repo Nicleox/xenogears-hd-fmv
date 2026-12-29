@@ -51,6 +51,7 @@ Options, après `Convert-Movies.cmd` ou `Convert-Movies.ps1` :
 | `-GameDir "<dossier>"` | Le dossier de Xenogears HD, si le script n'est pas dedans |
 | `-Only 1:13,2:00` | Seulement ces vidéos (`<disque>:<vidéo>` ; 1:13 est l'intro, 1:16 le titre) |
 | `-Gpu 1` | La carte graphique utilisée par Real-ESRGAN (par défaut : son propre choix, en général la carte dédiée) |
+| `-Tile 100` | La taille des morceaux de Real-ESRGAN, si la carte graphique manque de mémoire (par défaut : son propre choix) |
 | `-Quality 9` | Qualité Theora, de 0 à 10 (9 par défaut) |
 | `-Force` | Refaire les vidéos déjà présentes |
 | `-KeepWork` | Garder les images dans `work\` |
@@ -71,10 +72,21 @@ Mesuré sur une RTX 4090 Laptop :
 | Scènes en 3D (`realesrgan-x4plus`) | 6 à 9 images par seconde |
 | Les deux disques, 27 972 images | environ 40 minutes |
 
+## Des vidéos de quelques Ko ?
+
+Sur certaines cartes graphiques, le modèle 3D (`realesrgan-x4plus`) rend des images toutes noires sans signaler d'erreur.
+Le script contrôle maintenant chaque image : il réessaie par petits morceaux, puis fait ces scènes 3D avec le modèle des
+dessins animés, qui garde moins de texture. Le journal (`work\log.txt`) donne le nom des cartes graphiques et les vidéos
+concernées.
+
+Les vidéos faites avec une version précédente ne sont pas recontrôlées : lance une fois `Convert-Movies.cmd -Force` pour
+les remplacer. Si ton PC a deux cartes graphiques, essaie l'autre avec `-Gpu` et son numéro dans la
+liste du journal.
+
 ## Le plan des scènes
 
-`plan/scenes.json` donne, par disque et par vidéo : son nombre d'images, un contrôle (le MD5 d'une image décodée, pour
-prévenir si un disque diffère) et ses plages `[première image, dernière image, modèle]` (`A` dessin animé, `G` 3D).
+`plan/scenes.json` donne, par disque et par vidéo : son nombre d'images, un contrôle (le MD5 des pixels d'une image
+décodée, pour prévenir si un disque diffère) et ses plages `[première image, dernière image, modèle]` (`A` dessin animé, `G` 3D).
 Il a été fait en découpant chaque vidéo à ses changements de plan (détection de scènes de FFmpeg, seuil 0,25) et en
 regardant chaque plan. Les corrections sont bienvenues.
 

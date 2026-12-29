@@ -51,6 +51,7 @@ Options, after `Convert-Movies.cmd` or `Convert-Movies.ps1`:
 | `-GameDir "<folder>"` | The Xenogears HD folder, when the script is not inside it |
 | `-Only 1:13,2:00` | Only these movies (`<disc>:<movie>`; 1:13 is the opening, 1:16 the title) |
 | `-Gpu 1` | The graphics card Real-ESRGAN uses (by default: its own choice, usually the dedicated card) |
+| `-Tile 100` | Real-ESRGAN's tile size, when the graphics card runs out of memory (by default: its own choice) |
 | `-Quality 9` | Theora quality, 0 to 10 (9 by default) |
 | `-Force` | Make again the movies already there |
 | `-KeepWork` | Keep the frames in `work\` |
@@ -71,10 +72,19 @@ Measured on an RTX 4090 Laptop GPU:
 | 3D scenes (`realesrgan-x4plus`) | 6 to 9 frames per second |
 | Both discs, 27 972 frames | about 40 minutes |
 
+## Movies of only a few KB?
+
+On some graphics cards the 3D model (`realesrgan-x4plus`) gives plain black pictures without any error. The script now
+checks every picture: it tries again with small tiles, then makes those 3D scenes with the drawn scenes' model, which
+keeps less texture. The log (`work\log.txt`) names the graphics cards and the movies concerned.
+
+Movies made by an earlier version are not checked again: run `Convert-Movies.cmd -Force` once to replace them. If your PC
+has two graphics cards, try the other one with `-Gpu` and its number in the log's list.
+
 ## The scene plan
 
-`plan/scenes.json` lists, per disc and per movie: its frame count, a check (the MD5 of one decoded frame, to warn when a
-disc differs) and its ranges `[first frame, last frame, model]` (`A` drawn, `G` 3D). It was made by cutting each movie
+`plan/scenes.json` lists, per disc and per movie: its frame count, a check (the MD5 of one decoded frame's pixels, to warn
+when a disc differs) and its ranges `[first frame, last frame, model]` (`A` drawn, `G` 3D). It was made by cutting each movie
 at its shot changes (FFmpeg scene detection, threshold 0.25) and looking at every shot. Corrections are welcome.
 
 ## Tools downloaded on the first run

@@ -33,6 +33,8 @@ param(
     [string[]]$Only = @(),
     # Real-ESRGAN's GPU: "auto" (the default: the dedicated card first) or its number (0, 1, ...).
     [string]$Gpu = 'auto',
+    # Real-ESRGAN's tile size in pixels (32 or more; 0: its own choice). Smaller needs less graphics memory.
+    [ValidateScript({ $_ -eq 0 -or $_ -ge 32 })][int]$Tile = 0,
     # Theora quality, 0 to 10.
     [ValidateRange(0, 10)][int]$Quality = 9,
     # Movies encoded at the same time (on the processor) while the graphics card goes on.
@@ -141,6 +143,43 @@ function Get-FrameCount([string]$Video) {
     $r = Invoke-Native $FfprobeExe @('-v', 'error', '-count_packets', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', $Video)
     $num = 0; [void][int]::TryParse(($r.Out -split "`n")[0].Trim(), [ref]$num)
     return $num
+}
+
+# The MD5 of a picture's pixels. Not of the PNG file: Java 8 and Java 17 write the same picture as different files.
+function Get-PixelMd5([string]$Png) {
+    $r = Invoke-Native $FfmpegExe @('-v', 'error', '-i', $Png, '-pix_fmt', 'rgb24', '-f', 'md5', '-')
+    if ($r.Out -match 'MD5=([0-9a-f]{32})') { return $Matches[1] }
+    return ''
+}
+
+# ------------------------------------------------------------------ the graphics card
+$script:GpuLogged = $false
+$script:UseTile = $Tile       # smaller once the card has needed it
+$script:No3D = $false         # true once the 3D model has given mostly empty pictures on this card
+$script:Replaced = New-Object System.Collections.ArrayList
+function Invoke-Upscale([string]$InDir, [string]$OutDir, [string]$Model, [int]$TileSize, [string]$Threads) {
+    $a = @('-i', $InDir, '-o', $OutDir, '-n', $Model, '-s', '4', '-f', 'png', '-j', $Threads)
+    if ($TileSize) { $a += @('-t', "$TileSize") }
+    if ($Gpu -ne 'auto') { $a += @('-g', $Gpu) }
+    $r = Invoke-Native $EsrganExe $a
+    if (-not $script:GpuLogged) {
+        # Real-ESRGAN lists the cards it sees, e.g. "[0 NVIDIA GeForce RTX 4090 Laptop GPU]  queueC=..."
+        $cards = @($r.Out -split "`n" | ForEach-Object { if ($_ -match '^\[(\d+) (.+?)\]\s+queueC') { "$($Matches[1]) = $($Matches[2])" } } | Select-Object -Unique)
+        # Windows can list a card a second time through Direct3D 12: not another card, and it can hang.
+        $real = @($cards | Where-Object { $_ -notmatch '= Microsoft Direct3D12' })
+        if ($real.Count) { $cards = $real }
+        if ($cards.Count) { $script:GpuLogged = $true; Say (T "Graphics cards: $($cards -join ', ') (-Gpu $Gpu)" "Cartes graphiques : $($cards -join ', ') (-Gpu $Gpu)") }
+    }
+}
+# The pictures of InDir that are missing or empty in OutDir. Some cards give plain black pictures with a model, without
+# any error. A PNG of one colour is tiny, and a real picture x4 is always a bigger file than the picture it comes from.
+function Get-EmptyCount([string]$InDir, [string]$OutDir) {
+    $n = 0
+    foreach ($f in @(Get-ChildItem -LiteralPath $InDir -File)) {
+        $u = New-Object IO.FileInfo (Join-Path $OutDir $f.Name)
+        if (-not $u.Exists -or $u.Length -lt $f.Length / 2) { $n++ }
+    }
+    return $n
 }
 
 # ------------------------------------------------------------------ the discs
@@ -264,7 +303,7 @@ foreach ($job in $Jobs) {
     $have = @(Get-ChildItem -LiteralPath (Join-Path $vdir 'seq') -File).Count
     if ($have -ne $frames) { $script:Failed++; Say (T "$($job.Key): $have frames decoded of $frames, skipped" "$($job.Key) : $have images décodées sur $frames, ignorée") 'Red'; continue }
     $check = Join-Path $vdir ('seq\f{0:D5}.png' -f [int]$v.checkFrame)
-    if ((Get-FileHash -LiteralPath $check -Algorithm MD5).Hash.ToLower() -ne [string]$v.checkMd5) {
+    if ((Get-PixelMd5 $check) -ne [string]$v.checkPixelMd5) {
         Say (T "$($job.Key): the frames differ from the plan's disc (another release?): the scene plan may not fit." "$($job.Key) : les images diffèrent du disque du plan (autre version ?) : le plan des scènes peut ne pas convenir.") 'Yellow'
     }
     # 2. each frame to the model of its scene (hard links: no copy)
@@ -279,12 +318,34 @@ foreach ($job in $Jobs) {
         }
     }
     # 3. x4 on the graphics card
+    $upDir = Join-Path $vdir 'up'
+    $empty = 0
     foreach ($m in 'A', 'G') {
         if (-not $count[$m]) { continue }
-        $args4 = @('-i', (Join-Path $vdir "in$m"), '-o', (Join-Path $vdir 'up'), '-n', [string]$Models.$m, '-s', '4', '-f', 'png', '-j', '2:4:4')
-        if ($Gpu -ne 'auto') { $args4 += @('-g', $Gpu) }
-        [void](Invoke-Native $EsrganExe $args4)
+        $in = Join-Path $vdir "in$m"
+        $empty = $count[$m]
+        if ($m -ne 'G' -or -not $script:No3D) {
+            Invoke-Upscale $in $upDir ([string]$Models.$m) $script:UseTile '2:4:4'
+            $empty = Get-EmptyCount $in $upDir
+            if ($empty) {
+                Say (T "$($job.Key): $empty empty pictures of $($count[$m]) from the graphics card ($($Models.$m)); again with small tiles..." "$($job.Key) : $empty images vides sur $($count[$m]) rendues par la carte graphique ($($Models.$m)) ; nouvel essai par petits morceaux...") 'Yellow'
+                $small = if ($script:UseTile -gt 0 -and $script:UseTile -lt 100) { 32 } else { 100 }
+                Invoke-Upscale $in $upDir ([string]$Models.$m) $small '1:1:1'
+                $empty = Get-EmptyCount $in $upDir
+                if (-not $empty) { $script:UseTile = $small }
+            }
+        }
+        if ($empty -and $m -eq 'G') {
+            # The whole 3D part, not only the empty pictures: the model must not change inside a shot.
+            if (-not $script:No3D) { Say (T "$($job.Key): the 3D model ($($Models.G)) does not work on this graphics card: its 3D scenes are made with the drawn scenes' model ($($Models.A)), which keeps less texture. Another card (-Gpu) or a newer driver may do better." "$($job.Key) : le modèle 3D ($($Models.G)) ne marche pas sur cette carte graphique : ses scènes 3D sont faites avec le modèle des dessins animés ($($Models.A)), qui garde moins de texture. Une autre carte (-Gpu) ou un pilote plus récent peut faire mieux.") 'Yellow' }
+            if ($empty -ge $count[$m] / 2) { $script:No3D = $true }   # not a passing fault: not tried again for the next movies (black pictures of the movie itself do not count as empty)
+            Invoke-Upscale $in $upDir ([string]$Models.A) $script:UseTile '2:4:4'
+            $empty = Get-EmptyCount $in $upDir
+            if (-not $empty) { [void]$script:Replaced.Add($job.Key) }
+        }
+        if ($empty) { break }
     }
+    if ($empty) { $script:Failed++; Say (T "$($job.Key): $empty empty pictures from the graphics card, skipped (try another card with -Gpu, or a newer driver)" "$($job.Key) : $empty images vides rendues par la carte graphique, ignorée (essaie une autre carte avec -Gpu, ou un pilote plus récent)") 'Red'; continue }
     $up = @(Get-ChildItem -LiteralPath (Join-Path $vdir 'up') -File).Count
     if ($up -ne $frames) { $script:Failed++; Say (T "$($job.Key): $up frames upscaled of $frames (graphics card?), skipped" "$($job.Key) : $up images agrandies sur $frames (carte graphique ?), ignorée") 'Red'; continue }
     Say ("{0} : {1} ({2:N0} s ; {3} {4}, {5} {6})" -f $job.Key, (T "$frames frames upscaled" "$frames images agrandies"), $clock.Elapsed.TotalSeconds, $count.A, (T 'drawn' 'dessin animé'), $count.G, '3D')
@@ -300,5 +361,6 @@ if (-not $KeepWork) {
     # the indexes and jPSXdec's own logs
     Get-ChildItem -LiteralPath $WorkDir -File | Where-Object { $_.Name -like 'disc_*.idx' -or $_.Name -in @('debug00.log', 'index.log', 'save.log') } | Remove-Item -Force -ErrorAction SilentlyContinue
 }
+if ($script:Replaced.Count) { Say (T "3D scenes made with the drawn scenes' model: $($script:Replaced -join ', ')" "Scènes 3D faites avec le modèle des dessins animés : $($script:Replaced -join ', ')") 'Yellow' }
 $mins = ((Get-Date) - $Started).TotalMinutes
 Say (T ("Done in {0:N0} min: {1} movies made, {2} failed. They are in {3}." -f $mins, $script:Done, $script:Failed, $MoviesDir) ("Terminé en {0:N0} min : {1} vidéos faites, {2} en échec. Elles sont dans {3}." -f $mins, $script:Done, $script:Failed, $MoviesDir)) $(if ($script:Failed) { 'Yellow' } else { 'Cyan' })
