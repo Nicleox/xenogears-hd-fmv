@@ -20,7 +20,7 @@ Les vidéos de Xenogears agrandies ×4 par IA sur ta propre carte graphique, à 
 
 ## Ce qu'il te faut
 
-- Windows 10 ou 11, 64 bits, et Xenogears HD (vérifié avec la 1.8 et la 1.9.1 ; depuis la 1.9, les sous-titres des
+- Windows 10 ou 11, 64 bits, et Xenogears HD (vérifié avec la 1.8, la 1.9.1 et la 2.1 ; depuis la 1.9, les sous-titres des
   vidéos s'affichent aussi par-dessus les vidéos HD, vérifié avec la traduction française v1.1).
 - Tes disques **Xenogears (USA)** en **BIN + CUE** dans le dossier `Games` de Xenogears HD. Les traductions de fans qui
   gardent les vidéos américaines marchent aussi : la traduction française v1.1 a été vérifiée, ses vidéos sont

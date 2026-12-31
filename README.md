@@ -20,7 +20,7 @@ The movies of Xenogears upscaled ×4 by AI on your own graphics card, from your 
 
 ## What you need
 
-- Windows 10 or 11, 64-bit, and Xenogears HD (checked with 1.8 and 1.9.1; since 1.9, the movie subtitles show over
+- Windows 10 or 11, 64-bit, and Xenogears HD (checked with 1.8, 1.9.1 and 2.1; since 1.9, the movie subtitles show over
   the HD movies too, checked with the French translation v1.1).
 - Your **Xenogears (USA)** discs as **BIN + CUE** in the `Games` folder of Xenogears HD. Fan translations that keep
   the American movies work too: the French translation v1.1 was checked, its movies are the same frame for frame.
